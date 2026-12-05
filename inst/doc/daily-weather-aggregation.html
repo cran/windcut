@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Daily Weather Aggregation</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Daily Weather Aggregation</h1>
+
+
+
+<p>Run this setup first. It loads the package, <code>dplyr</code>,
+<code>ggplot2</code>, <code>tidyr</code>, and <code>cowplot</code>.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(windcut)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">library</span>(tidyr)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="fu">library</span>(cowplot)</span></code></pre></div>
+<div id="why-aggregate-to-daily-data" class="section level1">
+<h1>Why aggregate to daily data?</h1>
+<p>Window-pane analysis can be done with hourly or daily data. For many
+plant disease workflows, daily data are easier to inspect and easier to
+explain: temperature can be represented by daily mean, minimum, or
+maximum; rainfall by daily total; and leaf wetness by daily wet hours or
+daily proportion.</p>
+<p>The important point is that the aggregation is an analysis decision.
+Supply both <code>weather_cols</code> and <code>statistics</code>
+explicitly: column names do not select variables or imply which
+summaries to compute. Use <code>aggregate_weather_daily()</code> when
+your source data are hourly or sub-daily and you want to define the
+daily values before creating candidate windows.</p>
+<div id="start-from-hourly-weather" class="section level2">
+<h2>Start from hourly weather</h2>
+<p>The bundled window-pane demo contains both daily weather and the
+hourly source weather. The main workflow tutorials use the daily table,
+but this tutorial starts from <code>weather_hourly</code> to show how
+that table can be created.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">data</span>(window_pane_demo_data)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>hourly_weather <span class="ot">&lt;-</span> window_pane_demo_data<span class="sc">$</span>weather_hourly</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>hourly_weather <span class="sc">%&gt;%</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  <span class="fu">filter</span>(site_id <span class="sc">==</span> site_id[<span class="dv">1</span>]) <span class="sc">%&gt;%</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">8</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left">site_id</th>
+<th align="left">time</th>
+<th align="right">temp</th>
+<th align="right">rh</th>
+<th align="right">rain</th>
+<th align="right">leaf_wetness</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-01 00:00:00</td>
+<td align="right">20.33</td>
+<td align="right">87.94</td>
+<td align="right">0.00</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-01 01:00:00</td>
+<td align="right">23.99</td>
+<td align="right">89.97</td>
+<td align="right">0.00</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-01 02:00:00</td>
+<td align="right">26.29</td>
+<td align="right">91.84</td>
+<td align="right">0.00</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-01 03:00:00</td>
+<td align="right">25.81</td>
+<td align="right">92.69</td>
+<td align="right">2.75</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-01 04:00:00</td>
+<td align="right">26.30</td>
+<td align="right">80.51</td>
+<td align="right">0.00</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-01 05:00:00</td>
+<td align="right">27.82</td>
+<td align="right">80.61</td>
+<td align="right">0.00</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-01 06:00:00</td>
+<td align="right">28.50</td>
+<td align="right">80.42</td>
+<td align="right">0.00</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-01 07:00:00</td>
+<td align="right">27.57</td>
+<td align="right">72.62</td>
+<td align="right">0.00</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="select-columns-and-specify-daily-summaries" class="section level2">
+<h2>Select columns and specify daily summaries</h2>
+<p>Here we select four columns by their original names and specify a
+statistic for each one. We choose means for temperature and relative
+humidity and sums for rainfall and leaf wetness; these are analysis
+choices, not semantic defaults. Only with one sampled 0/1 leaf-wetness
+value per hour does its sum correspond to sampled wet hours. A sum adds
+observations; it does not physically integrate rates or weight irregular
+samples by elapsed time. Check units and sampling intervals before
+interpreting a sum as a total or duration.</p>
+<p>The output names combine the prefix, statistic, and selected
+variable, such as <code>daily_mean_temp</code> and
+<code>daily_sum_rain</code>.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>daily_weather <span class="ot">&lt;-</span> <span class="fu">aggregate_weather_daily</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="at">weather =</span> hourly_weather,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">id_col =</span> <span class="st">&quot;site_id&quot;</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">weather_cols =</span> <span class="fu">c</span>(<span class="st">&quot;temp&quot;</span>, <span class="st">&quot;rh&quot;</span>, <span class="st">&quot;rain&quot;</span>, <span class="st">&quot;leaf_wetness&quot;</span>),</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="at">statistics =</span> <span class="fu">list</span>(</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>    <span class="at">temp =</span> <span class="st">&quot;mean&quot;</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>    <span class="at">rh =</span> <span class="st">&quot;mean&quot;</span>,</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>    <span class="at">rain =</span> <span class="st">&quot;sum&quot;</span>,</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>    <span class="at">leaf_wetness =</span> <span class="st">&quot;sum&quot;</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>  )</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>)</span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a>daily_weather <span class="sc">%&gt;%</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a>  <span class="fu">filter</span>(site_id <span class="sc">==</span> site_id[<span class="dv">1</span>]) <span class="sc">%&gt;%</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">8</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<table>
+<colgroup>
+<col width="8%" />
+<col width="11%" />
+<col width="11%" />
+<col width="16%" />
+<col width="14%" />
+<col width="15%" />
+<col width="23%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">site_id</th>
+<th align="left">date</th>
+<th align="left">time</th>
+<th align="right">daily_mean_temp</th>
+<th align="right">daily_mean_rh</th>
+<th align="right">daily_sum_rain</th>
+<th align="right">daily_sum_leaf_wetness</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-01</td>
+<td align="left">2023-12-01</td>
+<td align="right">22.33292</td>
+<td align="right">80.61750</td>
+<td align="right">7.15</td>
+<td align="right">6</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-02</td>
+<td align="left">2023-12-02</td>
+<td align="right">22.67500</td>
+<td align="right">78.64167</td>
+<td align="right">0.85</td>
+<td align="right">4</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-03</td>
+<td align="left">2023-12-03</td>
+<td align="right">23.35333</td>
+<td align="right">79.42042</td>
+<td align="right">3.61</td>
+<td align="right">7</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-04</td>
+<td align="left">2023-12-04</td>
+<td align="right">23.39167</td>
+<td align="right">77.86875</td>
+<td align="right">0.00</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-05</td>
+<td align="left">2023-12-05</td>
+<td align="right">23.13667</td>
+<td align="right">78.99000</td>
+<td align="right">6.59</td>
+<td align="right">6</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-06</td>
+<td align="left">2023-12-06</td>
+<td align="right">22.63375</td>
+<td align="right">80.20750</td>
+<td align="right">0.86</td>
+<td align="right">6</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-07</td>
+<td align="left">2023-12-07</td>
+<td align="right">22.24750</td>
+<td align="right">79.78875</td>
+<td align="right">2.11</td>
+<td align="right">7</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-08</td>
+<td align="left">2023-12-08</td>
+<td align="right">21.59917</td>
+<td align="right">80.14833</td>
+<td align="right">0.00</td>
+<td align="right">4</td>
+</tr>
+</tbody>
+</table>
+<p>The result has one row per site per day. The <code>time</code> column
+is placed at midnight so the daily table can be used directly with
+<code>make_windows()</code> and
+<code>window_pane(unit = &quot;days&quot;)</code>.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>daily_weather <span class="sc">%&gt;%</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="fu">count</span>(site_id, <span class="at">name =</span> <span class="st">&quot;n_days&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left">site_id</th>
+<th align="right">n_days</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="right">180</td>
+</tr>
+<tr class="even">
+<td align="left">S02</td>
+<td align="right">180</td>
+</tr>
+<tr class="odd">
+<td align="left">S03</td>
+<td align="right">180</td>
+</tr>
+<tr class="even">
+<td align="left">S04</td>
+<td align="right">180</td>
+</tr>
+<tr class="odd">
+<td align="left">S05</td>
+<td align="right">180</td>
+</tr>
+<tr class="even">
+<td align="left">S06</td>
+<td align="right">180</td>
+</tr>
+<tr class="odd">
+<td align="left">S07</td>
+<td align="right">180</td>
+</tr>
+<tr class="even">
+<td align="left">S08</td>
+<td align="right">180</td>
+</tr>
+<tr class="odd">
+<td align="left">S09</td>
+<td align="right">180</td>
+</tr>
+<tr class="even">
+<td align="left">S10</td>
+<td align="right">180</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="choose-the-time-and-date-columns" class="section level2">
+<h2>Choose the time and date columns</h2>
+<p>Many datasets have a timestamp column such as <code>time</code>,
+<code>datetime</code>, or <code>timestamp</code>. If the data do not
+already have a date column, <code>aggregate_weather_daily()</code>
+derives the day from <code>time_col</code> and writes it to
+<code>date_col</code>.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>timestamp_weather <span class="ot">&lt;-</span> hourly_weather <span class="sc">%&gt;%</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">timestamp =</span> time)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>daily_from_timestamp <span class="ot">&lt;-</span> <span class="fu">aggregate_weather_daily</span>(</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="at">weather =</span> timestamp_weather,</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="at">id_col =</span> <span class="st">&quot;site_id&quot;</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  <span class="at">time_col =</span> <span class="st">&quot;timestamp&quot;</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>  <span class="at">date_col =</span> <span class="st">&quot;weather_date&quot;</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>  <span class="at">weather_cols =</span> <span class="fu">c</span>(<span class="st">&quot;temp&quot;</span>, <span class="st">&quot;rh&quot;</span>, <span class="st">&quot;rain&quot;</span>, <span class="st">&quot;leaf_wetness&quot;</span>),</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>  <span class="at">statistics =</span> <span class="fu">list</span>(</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>    <span class="at">temp =</span> <span class="st">&quot;mean&quot;</span>,</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>    <span class="at">rh =</span> <span class="st">&quot;mean&quot;</span>,</span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>    <span class="at">rain =</span> <span class="st">&quot;sum&quot;</span>,</span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>    <span class="at">leaf_wetness =</span> <span class="st">&quot;sum&quot;</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>  )</span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>)</span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>daily_from_timestamp <span class="sc">%&gt;%</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a>  <span class="fu">filter</span>(site_id <span class="sc">==</span> site_id[<span class="dv">1</span>]) <span class="sc">%&gt;%</span></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a>  <span class="fu">select</span>(site_id, weather_date, timestamp, daily_mean_temp, daily_mean_rh, daily_sum_rain) <span class="sc">%&gt;%</span></span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">6</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<table>
+<colgroup>
+<col width="10%" />
+<col width="16%" />
+<col width="14%" />
+<col width="20%" />
+<col width="18%" />
+<col width="19%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">site_id</th>
+<th align="left">weather_date</th>
+<th align="left">timestamp</th>
+<th align="right">daily_mean_temp</th>
+<th align="right">daily_mean_rh</th>
+<th align="right">daily_sum_rain</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-01</td>
+<td align="left">2023-12-01</td>
+<td align="right">22.33292</td>
+<td align="right">80.61750</td>
+<td align="right">7.15</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-02</td>
+<td align="left">2023-12-02</td>
+<td align="right">22.67500</td>
+<td align="right">78.64167</td>
+<td align="right">0.85</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-03</td>
+<td align="left">2023-12-03</td>
+<td align="right">23.35333</td>
+<td align="right">79.42042</td>
+<td align="right">3.61</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-04</td>
+<td align="left">2023-12-04</td>
+<td align="right">23.39167</td>
+<td align="right">77.86875</td>
+<td align="right">0.00</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-05</td>
+<td align="left">2023-12-05</td>
+<td align="right">23.13667</td>
+<td align="right">78.99000</td>
+<td align="right">6.59</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-06</td>
+<td align="left">2023-12-06</td>
+<td align="right">22.63375</td>
+<td align="right">80.20750</td>
+<td align="right">0.86</td>
+</tr>
+</tbody>
+</table>
+<p>Some field datasets already have both a timestamp column and a day
+column. In that case, set <code>date_col</code> to the existing day
+column. The function will use that column for grouping and still create
+a daily timestamp column if <code>keep_time = TRUE</code>.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>weather_with_day <span class="ot">&lt;-</span> hourly_weather <span class="sc">%&gt;%</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">weather_day =</span> <span class="fu">as.Date</span>(time))</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>daily_from_existing_day <span class="ot">&lt;-</span> <span class="fu">aggregate_weather_daily</span>(</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  <span class="at">weather =</span> weather_with_day,</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  <span class="at">id_col =</span> <span class="st">&quot;site_id&quot;</span>,</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  <span class="at">time_col =</span> <span class="st">&quot;time&quot;</span>,</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  <span class="at">date_col =</span> <span class="st">&quot;weather_day&quot;</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>  <span class="at">weather_cols =</span> <span class="fu">c</span>(<span class="st">&quot;temp&quot;</span>, <span class="st">&quot;rh&quot;</span>, <span class="st">&quot;rain&quot;</span>, <span class="st">&quot;leaf_wetness&quot;</span>),</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>  <span class="at">statistics =</span> <span class="fu">list</span>(</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>    <span class="at">temp =</span> <span class="st">&quot;mean&quot;</span>,</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>    <span class="at">rh =</span> <span class="st">&quot;mean&quot;</span>,</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>    <span class="at">rain =</span> <span class="st">&quot;sum&quot;</span>,</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>    <span class="at">leaf_wetness =</span> <span class="st">&quot;sum&quot;</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>  )</span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>)</span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>daily_from_existing_day <span class="sc">%&gt;%</span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a>  <span class="fu">filter</span>(site_id <span class="sc">==</span> site_id[<span class="dv">1</span>]) <span class="sc">%&gt;%</span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a>  <span class="fu">select</span>(site_id, weather_day, time, daily_mean_temp, daily_mean_rh, daily_sum_rain) <span class="sc">%&gt;%</span></span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">6</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<table>
+<colgroup>
+<col width="10%" />
+<col width="15%" />
+<col width="14%" />
+<col width="21%" />
+<col width="18%" />
+<col width="19%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">site_id</th>
+<th align="left">weather_day</th>
+<th align="left">time</th>
+<th align="right">daily_mean_temp</th>
+<th align="right">daily_mean_rh</th>
+<th align="right">daily_sum_rain</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-01</td>
+<td align="left">2023-12-01</td>
+<td align="right">22.33292</td>
+<td align="right">80.61750</td>
+<td align="right">7.15</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-02</td>
+<td align="left">2023-12-02</td>
+<td align="right">22.67500</td>
+<td align="right">78.64167</td>
+<td align="right">0.85</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-03</td>
+<td align="left">2023-12-03</td>
+<td align="right">23.35333</td>
+<td align="right">79.42042</td>
+<td align="right">3.61</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-04</td>
+<td align="left">2023-12-04</td>
+<td align="right">23.39167</td>
+<td align="right">77.86875</td>
+<td align="right">0.00</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-05</td>
+<td align="left">2023-12-05</td>
+<td align="right">23.13667</td>
+<td align="right">78.99000</td>
+<td align="right">6.59</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-06</td>
+<td align="left">2023-12-06</td>
+<td align="right">22.63375</td>
+<td align="right">80.20750</td>
+<td align="right">0.86</td>
+</tr>
+</tbody>
+</table>
+<p>If the input is already daily and only has a date column, use
+<code>time_col = NULL</code> and <code>keep_time = FALSE</code>. This is
+useful when you want to redefine daily statistics from repeated daily
+records or harmonize an already daily table without creating a timestamp
+column.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>already_dated <span class="ot">&lt;-</span> hourly_weather <span class="sc">%&gt;%</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">weather_day =</span> <span class="fu">as.Date</span>(time)) <span class="sc">%&gt;%</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="fu">select</span>(site_id, weather_day, temp, rain)</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>daily_from_date_only <span class="ot">&lt;-</span> <span class="fu">aggregate_weather_daily</span>(</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  <span class="at">weather =</span> already_dated,</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>  <span class="at">id_col =</span> <span class="st">&quot;site_id&quot;</span>,</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>  <span class="at">time_col =</span> <span class="cn">NULL</span>,</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>  <span class="at">date_col =</span> <span class="st">&quot;weather_day&quot;</span>,</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>  <span class="at">weather_cols =</span> <span class="fu">c</span>(<span class="st">&quot;temp&quot;</span>, <span class="st">&quot;rain&quot;</span>),</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>  <span class="at">statistics =</span> <span class="fu">list</span>(<span class="at">temp =</span> <span class="st">&quot;mean&quot;</span>, <span class="at">rain =</span> <span class="st">&quot;sum&quot;</span>),</span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>  <span class="at">keep_time =</span> <span class="cn">FALSE</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>)</span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>daily_from_date_only <span class="sc">%&gt;%</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>  <span class="fu">filter</span>(site_id <span class="sc">==</span> site_id[<span class="dv">1</span>]) <span class="sc">%&gt;%</span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">6</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left">site_id</th>
+<th align="left">weather_day</th>
+<th align="right">daily_mean_temp</th>
+<th align="right">daily_sum_rain</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-01</td>
+<td align="right">22.33292</td>
+<td align="right">7.15</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-02</td>
+<td align="right">22.67500</td>
+<td align="right">0.85</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-03</td>
+<td align="right">23.35333</td>
+<td align="right">3.61</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-04</td>
+<td align="right">23.39167</td>
+<td align="right">0.00</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-05</td>
+<td align="right">23.13667</td>
+<td align="right">6.59</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-06</td>
+<td align="right">22.63375</td>
+<td align="right">0.86</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="choose-different-daily-statistics" class="section level2">
+<h2>Choose different daily statistics</h2>
+<p>The <code>statistics</code> argument uses the same idea as the window
+functions. A character vector applies the same statistics to every
+selected weather variable. This is compact when the same summaries make
+sense for all variables.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>daily_many_stats <span class="ot">&lt;-</span> <span class="fu">aggregate_weather_daily</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="at">weather =</span> hourly_weather,</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="at">id_col =</span> <span class="st">&quot;site_id&quot;</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="at">weather_cols =</span> <span class="fu">c</span>(<span class="st">&quot;temp&quot;</span>, <span class="st">&quot;rh&quot;</span>, <span class="st">&quot;rain&quot;</span>, <span class="st">&quot;leaf_wetness&quot;</span>),</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="at">statistics =</span> <span class="fu">c</span>(<span class="st">&quot;mean&quot;</span>, <span class="st">&quot;min&quot;</span>, <span class="st">&quot;max&quot;</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>)</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>daily_many_stats <span class="sc">%&gt;%</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>  <span class="fu">filter</span>(site_id <span class="sc">==</span> site_id[<span class="dv">1</span>]) <span class="sc">%&gt;%</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>  <span class="fu">select</span>(site_id, date, time, daily_mean_temp, daily_min_temp, daily_max_temp, daily_mean_rh, daily_min_rh, daily_max_rh) <span class="sc">%&gt;%</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">6</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<table>
+<colgroup>
+<col width="6%" />
+<col width="9%" />
+<col width="9%" />
+<col width="13%" />
+<col width="12%" />
+<col width="12%" />
+<col width="12%" />
+<col width="11%" />
+<col width="11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">site_id</th>
+<th align="left">date</th>
+<th align="left">time</th>
+<th align="right">daily_mean_temp</th>
+<th align="right">daily_min_temp</th>
+<th align="right">daily_max_temp</th>
+<th align="right">daily_mean_rh</th>
+<th align="right">daily_min_rh</th>
+<th align="right">daily_max_rh</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-01</td>
+<td align="left">2023-12-01</td>
+<td align="right">22.33292</td>
+<td align="right">16.32</td>
+<td align="right">28.50</td>
+<td align="right">80.61750</td>
+<td align="right">60.69</td>
+<td align="right">93.53</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-02</td>
+<td align="left">2023-12-02</td>
+<td align="right">22.67500</td>
+<td align="right">15.21</td>
+<td align="right">30.27</td>
+<td align="right">78.64167</td>
+<td align="right">63.32</td>
+<td align="right">96.74</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-03</td>
+<td align="left">2023-12-03</td>
+<td align="right">23.35333</td>
+<td align="right">16.95</td>
+<td align="right">30.88</td>
+<td align="right">79.42042</td>
+<td align="right">60.37</td>
+<td align="right">96.08</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-04</td>
+<td align="left">2023-12-04</td>
+<td align="right">23.39167</td>
+<td align="right">16.26</td>
+<td align="right">30.54</td>
+<td align="right">77.86875</td>
+<td align="right">59.08</td>
+<td align="right">91.41</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-05</td>
+<td align="left">2023-12-05</td>
+<td align="right">23.13667</td>
+<td align="right">15.71</td>
+<td align="right">29.64</td>
+<td align="right">78.99000</td>
+<td align="right">62.51</td>
+<td align="right">98.36</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-06</td>
+<td align="left">2023-12-06</td>
+<td align="right">22.63375</td>
+<td align="right">16.61</td>
+<td align="right">29.18</td>
+<td align="right">80.20750</td>
+<td align="right">63.50</td>
+<td align="right">97.18</td>
+</tr>
+</tbody>
+</table>
+<p>A named list is useful when each weather variable needs its own daily
+definition. Its variable entries must match exactly the selected names
+in <code>weather_cols</code> (or their aliases), apart from the optional
+<code>.conditions</code> entry. It does not select additional columns.
+In this example, temperature gets mean, minimum, and maximum; relative
+humidity gets mean and median; rainfall gets total and maximum hourly
+rainfall; and leaf wetness gets sampled wet hours.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>daily_selected_stats <span class="ot">&lt;-</span> <span class="fu">aggregate_weather_daily</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  <span class="at">weather =</span> hourly_weather,</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="at">id_col =</span> <span class="st">&quot;site_id&quot;</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>  <span class="at">weather_cols =</span> <span class="fu">c</span>(<span class="st">&quot;temp&quot;</span>, <span class="st">&quot;rh&quot;</span>, <span class="st">&quot;rain&quot;</span>, <span class="st">&quot;leaf_wetness&quot;</span>),</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>  <span class="at">statistics =</span> <span class="fu">list</span>(</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>    <span class="at">temp =</span> <span class="fu">c</span>(<span class="st">&quot;mean&quot;</span>, <span class="st">&quot;min&quot;</span>, <span class="st">&quot;max&quot;</span>),</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>    <span class="at">rh =</span> <span class="fu">c</span>(<span class="st">&quot;mean&quot;</span>, <span class="st">&quot;median&quot;</span>),</span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>    <span class="at">rain =</span> <span class="fu">c</span>(<span class="st">&quot;sum&quot;</span>, <span class="st">&quot;max&quot;</span>),</span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>    <span class="at">leaf_wetness =</span> <span class="fu">list</span>(<span class="at">wet_hours =</span> <span class="st">&quot;sum&quot;</span>)</span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a>  )</span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a>)</span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a>daily_selected_stats <span class="sc">%&gt;%</span></span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a>  <span class="fu">filter</span>(site_id <span class="sc">==</span> site_id[<span class="dv">1</span>]) <span class="sc">%&gt;%</span></span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a>  <span class="fu">select</span>(site_id, date, <span class="fu">starts_with</span>(<span class="st">&quot;daily_mean_temp&quot;</span>), <span class="fu">starts_with</span>(<span class="st">&quot;daily_sum_rain&quot;</span>), daily_wet_hours_leaf_wetness) <span class="sc">%&gt;%</span></span>
+<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">6</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<table>
+<colgroup>
+<col width="10%" />
+<col width="13%" />
+<col width="20%" />
+<col width="18%" />
+<col width="36%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">site_id</th>
+<th align="left">date</th>
+<th align="right">daily_mean_temp</th>
+<th align="right">daily_sum_rain</th>
+<th align="right">daily_wet_hours_leaf_wetness</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-01</td>
+<td align="right">22.33292</td>
+<td align="right">7.15</td>
+<td align="right">6</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-02</td>
+<td align="right">22.67500</td>
+<td align="right">0.85</td>
+<td align="right">4</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-03</td>
+<td align="right">23.35333</td>
+<td align="right">3.61</td>
+<td align="right">7</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-04</td>
+<td align="right">23.39167</td>
+<td align="right">0.00</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-05</td>
+<td align="right">23.13667</td>
+<td align="right">6.59</td>
+<td align="right">6</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-06</td>
+<td align="right">22.63375</td>
+<td align="right">0.86</td>
+<td align="right">6</td>
+</tr>
+</tbody>
+</table>
+<p>Named summaries belong inside the corresponding variable entry. For
+example, <code>leaf_wetness = list(wet_hours = &quot;sum&quot;)</code> names the
+result <code>daily_wet_hours_leaf_wetness</code>. Custom functions use
+the same nesting, such as
+<code>temp = list(range = function(x) diff(range(x, na.rm = TRUE)))</code>.</p>
+</div>
+<div id="summarize-daily-biological-conditions" class="section level2">
+<h2>Summarize daily biological conditions</h2>
+<p>Daily aggregation can also count multivariable conditions within each
+day. This is useful when hourly records are available and the biological
+question is about how many hours per day were favorable. The example
+below counts warm and humid hours using <code>.conditions</code>.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>daily_condition_stats <span class="ot">&lt;-</span> <span class="fu">aggregate_weather_daily</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>  <span class="at">weather =</span> hourly_weather,</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="at">id_col =</span> <span class="st">&quot;site_id&quot;</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  <span class="at">weather_cols =</span> <span class="fu">c</span>(<span class="st">&quot;temp&quot;</span>, <span class="st">&quot;rh&quot;</span>),</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>  <span class="at">statistics =</span> <span class="fu">list</span>(</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>    <span class="at">temp =</span> <span class="st">&quot;mean&quot;</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>    <span class="at">rh =</span> <span class="st">&quot;mean&quot;</span>,</span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>    <span class="at">.conditions =</span> <span class="fu">list</span>(</span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>      <span class="at">favorable_hours =</span> <span class="fu">count_when</span>(temp <span class="sc">&gt;=</span> <span class="dv">18</span> <span class="sc">&amp;</span> temp <span class="sc">&lt;=</span> <span class="dv">26</span> <span class="sc">&amp;</span> rh <span class="sc">&gt;=</span> <span class="dv">90</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a>    )</span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a>  )</span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a>)</span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a></span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a>daily_condition_stats <span class="sc">%&gt;%</span></span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a>  <span class="fu">filter</span>(site_id <span class="sc">==</span> site_id[<span class="dv">1</span>]) <span class="sc">%&gt;%</span></span>
+<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a>  <span class="fu">select</span>(site_id, date, daily_mean_temp, daily_mean_rh, daily_favorable_hours) <span class="sc">%&gt;%</span></span>
+<span id="cb10-17"><a href="#cb10-17" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">8</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb10-18"><a href="#cb10-18" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<table>
+<colgroup>
+<col width="11%" />
+<col width="15%" />
+<col width="22%" />
+<col width="19%" />
+<col width="30%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">site_id</th>
+<th align="left">date</th>
+<th align="right">daily_mean_temp</th>
+<th align="right">daily_mean_rh</th>
+<th align="right">daily_favorable_hours</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-01</td>
+<td align="right">22.33292</td>
+<td align="right">80.61750</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-02</td>
+<td align="right">22.67500</td>
+<td align="right">78.64167</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-03</td>
+<td align="right">23.35333</td>
+<td align="right">79.42042</td>
+<td align="right">5</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-04</td>
+<td align="right">23.39167</td>
+<td align="right">77.86875</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-05</td>
+<td align="right">23.13667</td>
+<td align="right">78.99000</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-06</td>
+<td align="right">22.63375</td>
+<td align="right">80.20750</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-07</td>
+<td align="right">22.24750</td>
+<td align="right">79.78875</td>
+<td align="right">4</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-08</td>
+<td align="right">21.59917</td>
+<td align="right">80.14833</td>
+<td align="right">2</td>
+</tr>
+</tbody>
+</table>
+<p>For conditions alone, select no individual weather columns. Condition
+expressions still use the original columns in the full daily group, not
+any aliases from <code>weather_cols</code>.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>daily_conditions_only <span class="ot">&lt;-</span> <span class="fu">aggregate_weather_daily</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  <span class="at">weather =</span> hourly_weather,</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  <span class="at">id_col =</span> <span class="st">&quot;site_id&quot;</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>  <span class="at">weather_cols =</span> <span class="fu">character</span>(),</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>  <span class="at">statistics =</span> <span class="fu">list</span>(</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>    <span class="at">.conditions =</span> <span class="fu">list</span>(</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>      <span class="at">favorable_hours =</span> <span class="fu">count_when</span>(temp <span class="sc">&gt;=</span> <span class="dv">18</span> <span class="sc">&amp;</span> temp <span class="sc">&lt;=</span> <span class="dv">26</span> <span class="sc">&amp;</span> rh <span class="sc">&gt;=</span> <span class="dv">90</span>)</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>    )</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>  )</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a>)</span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a></span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(</span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a>  daily_conditions_only<span class="sc">$</span>daily_favorable_hours,</span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a>  daily_condition_stats<span class="sc">$</span>daily_favorable_hours</span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a>))</span></code></pre></div>
+<p>The plot below checks whether the condition behaves as expected
+through time. This is a useful quality-control step before the daily
+table is used in window-pane feature generation.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>daily_condition_stats <span class="sc">%&gt;%</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  <span class="fu">filter</span>(site_id <span class="sc">==</span> site_id[<span class="dv">1</span>]) <span class="sc">%&gt;%</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(date, daily_favorable_hours)) <span class="sc">+</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">&quot;#3f7d58&quot;</span>, <span class="at">width =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Daily favorable-hour counts from hourly records&quot;</span>,</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Favorable hours per day&quot;</span></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a>  cowplot<span class="sc">::</span><span class="fu">theme_half_open</span>()</span></code></pre></div>
+<p><img role="img" aria-label="ggplot2 chart showing daily weather aggregation." src="data:image/png;base64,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" alt="ggplot2 chart showing daily weather aggregation." /></p>
+</div>
+<div id="use-non-standard-weather-column-names" class="section level2">
+<h2>Use non-standard weather-column names</h2>
+<p>Field datasets often use names such as <code>temp2m</code>,
+<code>prectot</code>, or <code>sradiation</code>. Use
+<code>weather_cols</code> to tell <code>windcut</code> which columns
+should be aggregated. The simplest approach is to pass the real column
+names and use those same names in <code>statistics</code>. There is no
+special meaning attached to names such as <code>temp2m</code> or
+<code>prectot</code>: only the specified statistics are computed.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>custom_hourly <span class="ot">&lt;-</span> hourly_weather <span class="sc">%&gt;%</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  <span class="fu">rename</span>(</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>    <span class="at">temp2m =</span> temp,</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>    <span class="at">relhum =</span> rh,</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>    <span class="at">prectot =</span> rain</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sradiation =</span> <span class="fu">pmax</span>(<span class="dv">0</span>, <span class="dv">600</span> <span class="sc">*</span> <span class="fu">sin</span>(<span class="fu">as.numeric</span>(<span class="fu">format</span>(time, <span class="st">&quot;%H&quot;</span>)) <span class="sc">/</span> <span class="dv">24</span> <span class="sc">*</span> pi)))</span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a>custom_daily <span class="ot">&lt;-</span> <span class="fu">aggregate_weather_daily</span>(</span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a>  <span class="at">weather =</span> custom_hourly,</span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a>  <span class="at">id_col =</span> <span class="st">&quot;site_id&quot;</span>,</span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a>  <span class="at">weather_cols =</span> <span class="fu">c</span>(<span class="st">&quot;temp2m&quot;</span>, <span class="st">&quot;relhum&quot;</span>, <span class="st">&quot;prectot&quot;</span>, <span class="st">&quot;sradiation&quot;</span>),</span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a>  <span class="at">statistics =</span> <span class="fu">list</span>(</span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a>    <span class="at">temp2m =</span> <span class="fu">c</span>(<span class="st">&quot;mean&quot;</span>, <span class="st">&quot;max&quot;</span>),</span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a>    <span class="at">relhum =</span> <span class="st">&quot;mean&quot;</span>,</span>
+<span id="cb13-16"><a href="#cb13-16" tabindex="-1"></a>    <span class="at">prectot =</span> <span class="st">&quot;sum&quot;</span>,</span>
+<span id="cb13-17"><a href="#cb13-17" tabindex="-1"></a>    <span class="at">sradiation =</span> <span class="st">&quot;sum&quot;</span></span>
+<span id="cb13-18"><a href="#cb13-18" tabindex="-1"></a>  )</span>
+<span id="cb13-19"><a href="#cb13-19" tabindex="-1"></a>)</span>
+<span id="cb13-20"><a href="#cb13-20" tabindex="-1"></a></span>
+<span id="cb13-21"><a href="#cb13-21" tabindex="-1"></a>custom_daily <span class="sc">%&gt;%</span></span>
+<span id="cb13-22"><a href="#cb13-22" tabindex="-1"></a>  <span class="fu">filter</span>(site_id <span class="sc">==</span> site_id[<span class="dv">1</span>]) <span class="sc">%&gt;%</span></span>
+<span id="cb13-23"><a href="#cb13-23" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">6</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-24"><a href="#cb13-24" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<table style="width:100%;">
+<colgroup>
+<col width="6%" />
+<col width="9%" />
+<col width="9%" />
+<col width="14%" />
+<col width="13%" />
+<col width="14%" />
+<col width="14%" />
+<col width="17%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">site_id</th>
+<th align="left">date</th>
+<th align="left">time</th>
+<th align="right">daily_mean_temp2m</th>
+<th align="right">daily_max_temp2m</th>
+<th align="right">daily_mean_relhum</th>
+<th align="right">daily_sum_prectot</th>
+<th align="right">daily_sum_sradiation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-01</td>
+<td align="left">2023-12-01</td>
+<td align="right">22.33292</td>
+<td align="right">28.50</td>
+<td align="right">80.61750</td>
+<td align="right">7.15</td>
+<td align="right">9154.231</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-02</td>
+<td align="left">2023-12-02</td>
+<td align="right">22.67500</td>
+<td align="right">30.27</td>
+<td align="right">78.64167</td>
+<td align="right">0.85</td>
+<td align="right">9154.231</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-03</td>
+<td align="left">2023-12-03</td>
+<td align="right">23.35333</td>
+<td align="right">30.88</td>
+<td align="right">79.42042</td>
+<td align="right">3.61</td>
+<td align="right">9154.231</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-04</td>
+<td align="left">2023-12-04</td>
+<td align="right">23.39167</td>
+<td align="right">30.54</td>
+<td align="right">77.86875</td>
+<td align="right">0.00</td>
+<td align="right">9154.231</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-05</td>
+<td align="left">2023-12-05</td>
+<td align="right">23.13667</td>
+<td align="right">29.64</td>
+<td align="right">78.99000</td>
+<td align="right">6.59</td>
+<td align="right">9154.231</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-06</td>
+<td align="left">2023-12-06</td>
+<td align="right">22.63375</td>
+<td align="right">29.18</td>
+<td align="right">80.20750</td>
+<td align="right">0.86</td>
+<td align="right">9154.231</td>
+</tr>
+</tbody>
+</table>
+<p>If shorter output names are useful later, use a named
+<code>weather_cols</code> vector. The names on the left become the names
+used in <code>statistics</code> and in the output columns; the values on
+the right are the columns in the original dataset. For example,
+<code>air_temp = &quot;temp2m&quot;</code> with
+<code>air_temp = c(&quot;mean&quot;, &quot;max&quot;)</code> produces
+<code>daily_mean_air_temp</code> and <code>daily_max_air_temp</code>
+without renaming the input.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>custom_daily_short_names <span class="ot">&lt;-</span> <span class="fu">aggregate_weather_daily</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="at">weather =</span> custom_hourly,</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="at">id_col =</span> <span class="st">&quot;site_id&quot;</span>,</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>  <span class="at">weather_cols =</span> <span class="fu">c</span>(</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>    <span class="at">air_temp =</span> <span class="st">&quot;temp2m&quot;</span>,</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>    <span class="at">humidity =</span> <span class="st">&quot;relhum&quot;</span>,</span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>    <span class="at">rain =</span> <span class="st">&quot;prectot&quot;</span>,</span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>    <span class="at">solar =</span> <span class="st">&quot;sradiation&quot;</span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a>  ),</span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a>  <span class="at">statistics =</span> <span class="fu">list</span>(</span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a>    <span class="at">air_temp =</span> <span class="fu">c</span>(<span class="st">&quot;mean&quot;</span>, <span class="st">&quot;max&quot;</span>),</span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a>    <span class="at">humidity =</span> <span class="st">&quot;mean&quot;</span>,</span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a>    <span class="at">rain =</span> <span class="st">&quot;sum&quot;</span>,</span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a>    <span class="at">solar =</span> <span class="st">&quot;sum&quot;</span></span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a>  )</span>
+<span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a>)</span>
+<span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a></span>
+<span id="cb14-18"><a href="#cb14-18" tabindex="-1"></a>custom_daily_short_names <span class="sc">%&gt;%</span></span>
+<span id="cb14-19"><a href="#cb14-19" tabindex="-1"></a>  <span class="fu">filter</span>(site_id <span class="sc">==</span> site_id[<span class="dv">1</span>]) <span class="sc">%&gt;%</span></span>
+<span id="cb14-20"><a href="#cb14-20" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">6</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb14-21"><a href="#cb14-21" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<table style="width:100%;">
+<colgroup>
+<col width="6%" />
+<col width="9%" />
+<col width="9%" />
+<col width="16%" />
+<col width="15%" />
+<col width="16%" />
+<col width="12%" />
+<col width="13%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">site_id</th>
+<th align="left">date</th>
+<th align="left">time</th>
+<th align="right">daily_mean_air_temp</th>
+<th align="right">daily_max_air_temp</th>
+<th align="right">daily_mean_humidity</th>
+<th align="right">daily_sum_rain</th>
+<th align="right">daily_sum_solar</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-01</td>
+<td align="left">2023-12-01</td>
+<td align="right">22.33292</td>
+<td align="right">28.50</td>
+<td align="right">80.61750</td>
+<td align="right">7.15</td>
+<td align="right">9154.231</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-02</td>
+<td align="left">2023-12-02</td>
+<td align="right">22.67500</td>
+<td align="right">30.27</td>
+<td align="right">78.64167</td>
+<td align="right">0.85</td>
+<td align="right">9154.231</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-03</td>
+<td align="left">2023-12-03</td>
+<td align="right">23.35333</td>
+<td align="right">30.88</td>
+<td align="right">79.42042</td>
+<td align="right">3.61</td>
+<td align="right">9154.231</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-04</td>
+<td align="left">2023-12-04</td>
+<td align="right">23.39167</td>
+<td align="right">30.54</td>
+<td align="right">77.86875</td>
+<td align="right">0.00</td>
+<td align="right">9154.231</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-05</td>
+<td align="left">2023-12-05</td>
+<td align="right">23.13667</td>
+<td align="right">29.64</td>
+<td align="right">78.99000</td>
+<td align="right">6.59</td>
+<td align="right">9154.231</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-06</td>
+<td align="left">2023-12-06</td>
+<td align="right">22.63375</td>
+<td align="right">29.18</td>
+<td align="right">80.20750</td>
+<td align="right">0.86</td>
+<td align="right">9154.231</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="check-the-daily-signal" class="section level2">
+<h2>Check the daily signal</h2>
+<p>After aggregation, plot the daily weather before moving to window
+generation. This is a simple way to catch unit mistakes, unexpected
+missing periods, or daily statistics that do not match the biology of
+the disease.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>plot_daily <span class="ot">&lt;-</span> daily_weather <span class="sc">%&gt;%</span></span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  <span class="fu">filter</span>(site_id <span class="sc">==</span> site_id[<span class="dv">1</span>]) <span class="sc">%&gt;%</span></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="fu">select</span>(site_id, date, daily_mean_temp, daily_mean_rh, daily_sum_rain, daily_sum_leaf_wetness) <span class="sc">%&gt;%</span></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>    <span class="at">cols =</span> <span class="fu">c</span>(daily_mean_temp, daily_mean_rh, daily_sum_rain, daily_sum_leaf_wetness),</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">&quot;variable&quot;</span>,</span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">&quot;value&quot;</span></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a>  )</span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a></span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="fu">ggplot</span>(plot_daily, <span class="fu">aes</span>(date, value)) <span class="sc">+</span></span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> <span class="st">&quot;#3f7d58&quot;</span>, <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> variable, <span class="at">scales =</span> <span class="st">&quot;free_y&quot;</span>, <span class="at">ncol =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Daily weather after aggregation&quot;</span>,</span>
+<span id="cb15-15"><a href="#cb15-15" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
+<span id="cb15-16"><a href="#cb15-16" tabindex="-1"></a>    <span class="at">y =</span> <span class="cn">NULL</span></span>
+<span id="cb15-17"><a href="#cb15-17" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb15-18"><a href="#cb15-18" tabindex="-1"></a>  cowplot<span class="sc">::</span><span class="fu">theme_half_open</span>()</span></code></pre></div>
+<p><img role="img" aria-label="ggplot2 chart showing daily weather aggregation." src="data:image/png;base64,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" alt="ggplot2 chart showing daily weather aggregation." /></p>
+</div>
+<div id="use-the-daily-data-in-the-window-pane-workflow" class="section level2">
+<h2>Use the daily data in the window-pane workflow</h2>
+<p>The daily table can be passed directly to <code>window_pane()</code>.
+Negative offsets create windows before the reference date, positive
+offsets create windows after the reference date, and mixed offsets
+create windows around the reference date.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>windows <span class="ot">&lt;-</span> <span class="fu">make_windows</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  <span class="at">min_offset =</span> <span class="sc">-</span><span class="dv">21</span>,</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>  <span class="at">max_offset =</span> <span class="sc">-</span><span class="dv">1</span>,</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>  <span class="at">width =</span> <span class="dv">5</span>,</span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>  <span class="at">reference_col =</span> <span class="st">&quot;assessment_time&quot;</span></span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>)</span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a>features <span class="ot">&lt;-</span> <span class="fu">window_pane</span>(</span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a>  <span class="at">weather =</span> daily_weather,</span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a>  <span class="at">assessments =</span> window_pane_demo_data<span class="sc">$</span>assessments,</span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a>  <span class="at">windows =</span> windows,</span>
+<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a>  <span class="at">id_col =</span> <span class="st">&quot;site_id&quot;</span>,</span>
+<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a>  <span class="at">response_col =</span> <span class="st">&quot;disease_intensity&quot;</span>,</span>
+<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a>  <span class="at">weather_cols =</span> <span class="fu">c</span>(</span>
+<span id="cb16-15"><a href="#cb16-15" tabindex="-1"></a>    <span class="at">temp =</span> <span class="st">&quot;daily_mean_temp&quot;</span>,</span>
+<span id="cb16-16"><a href="#cb16-16" tabindex="-1"></a>    <span class="at">rh =</span> <span class="st">&quot;daily_mean_rh&quot;</span>,</span>
+<span id="cb16-17"><a href="#cb16-17" tabindex="-1"></a>    <span class="at">rain =</span> <span class="st">&quot;daily_sum_rain&quot;</span>,</span>
+<span id="cb16-18"><a href="#cb16-18" tabindex="-1"></a>    <span class="at">leaf_wetness =</span> <span class="st">&quot;daily_sum_leaf_wetness&quot;</span></span>
+<span id="cb16-19"><a href="#cb16-19" tabindex="-1"></a>  ),</span>
+<span id="cb16-20"><a href="#cb16-20" tabindex="-1"></a>  <span class="at">statistics =</span> <span class="fu">list</span>(</span>
+<span id="cb16-21"><a href="#cb16-21" tabindex="-1"></a>    <span class="at">temp =</span> <span class="fu">c</span>(<span class="st">&quot;mean&quot;</span>, <span class="st">&quot;min&quot;</span>, <span class="st">&quot;max&quot;</span>),</span>
+<span id="cb16-22"><a href="#cb16-22" tabindex="-1"></a>    <span class="at">rh =</span> <span class="st">&quot;mean&quot;</span>,</span>
+<span id="cb16-23"><a href="#cb16-23" tabindex="-1"></a>    <span class="at">rain =</span> <span class="st">&quot;sum&quot;</span>,</span>
+<span id="cb16-24"><a href="#cb16-24" tabindex="-1"></a>    <span class="at">leaf_wetness =</span> <span class="st">&quot;sum&quot;</span></span>
+<span id="cb16-25"><a href="#cb16-25" tabindex="-1"></a>  ),</span>
+<span id="cb16-26"><a href="#cb16-26" tabindex="-1"></a>  <span class="at">unit =</span> <span class="st">&quot;days&quot;</span></span>
+<span id="cb16-27"><a href="#cb16-27" tabindex="-1"></a>)</span>
+<span id="cb16-28"><a href="#cb16-28" tabindex="-1"></a></span>
+<span id="cb16-29"><a href="#cb16-29" tabindex="-1"></a>features <span class="sc">%&gt;%</span></span>
+<span id="cb16-30"><a href="#cb16-30" tabindex="-1"></a>  <span class="fu">select</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb16-31"><a href="#cb16-31" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">6</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb16-32"><a href="#cb16-32" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<table>
+<colgroup>
+<col width="3%" />
+<col width="7%" />
+<col width="8%" />
+<col width="9%" />
+<col width="11%" />
+<col width="11%" />
+<col width="11%" />
+<col width="10%" />
+<col width="11%" />
+<col width="14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">site_id</th>
+<th align="left">assessment_time</th>
+<th align="right">disease_intensity</th>
+<th align="right">n_obs_window_m21_m16</th>
+<th align="right">temp_mean_window_m21_m16</th>
+<th align="right">temp_min_window_m21_m16</th>
+<th align="right">temp_max_window_m21_m16</th>
+<th align="right">rh_mean_window_m21_m16</th>
+<th align="right">rain_sum_window_m21_m16</th>
+<th align="right">leaf_wetness_sum_window_m21_m16</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2024-05-18</td>
+<td align="right">75.2</td>
+<td align="right">5</td>
+<td align="right">20.69825</td>
+<td align="right">20.52250</td>
+<td align="right">21.05250</td>
+<td align="right">80.33983</td>
+<td align="right">14.94</td>
+<td align="right">37</td>
+</tr>
+<tr class="even">
+<td align="left">S02</td>
+<td align="left">2024-05-07</td>
+<td align="right">59.2</td>
+<td align="right">5</td>
+<td align="right">21.67725</td>
+<td align="right">20.61042</td>
+<td align="right">22.44708</td>
+<td align="right">80.63125</td>
+<td align="right">14.29</td>
+<td align="right">31</td>
+</tr>
+<tr class="odd">
+<td align="left">S03</td>
+<td align="left">2024-05-20</td>
+<td align="right">53.9</td>
+<td align="right">5</td>
+<td align="right">21.23808</td>
+<td align="right">20.29917</td>
+<td align="right">22.29500</td>
+<td align="right">80.50125</td>
+<td align="right">28.07</td>
+<td align="right">39</td>
+</tr>
+<tr class="even">
+<td align="left">S04</td>
+<td align="left">2024-04-12</td>
+<td align="right">71.7</td>
+<td align="right">5</td>
+<td align="right">22.91025</td>
+<td align="right">22.33125</td>
+<td align="right">23.15583</td>
+<td align="right">79.52167</td>
+<td align="right">2.95</td>
+<td align="right">26</td>
+</tr>
+<tr class="odd">
+<td align="left">S05</td>
+<td align="left">2024-04-29</td>
+<td align="right">80.9</td>
+<td align="right">5</td>
+<td align="right">22.81483</td>
+<td align="right">21.84917</td>
+<td align="right">23.47375</td>
+<td align="right">79.82450</td>
+<td align="right">9.89</td>
+<td align="right">21</td>
+</tr>
+<tr class="even">
+<td align="left">S06</td>
+<td align="left">2024-04-15</td>
+<td align="right">87.2</td>
+<td align="right">5</td>
+<td align="right">22.69733</td>
+<td align="right">21.65542</td>
+<td align="right">23.59667</td>
+<td align="right">80.00858</td>
+<td align="right">16.77</td>
+<td align="right">36</td>
+</tr>
+</tbody>
+</table>
+<p>This separation keeps the workflow explicit: first define what one
+day means, then define where the candidate windows sit relative to the
+biological reference date.</p>
+</div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

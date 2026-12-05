@@ -1,0 +1,36 @@
+Package: windcut
+Title: Weather Time Series Feature Engineering for Plant Disease
+        Epidemiology
+Version: 0.1.0
+Authors@R: 
+    person(given = "Kaique S.",
+           family = "Alves",
+           role = c("aut", "cre"),
+           email = "kaiquedsalves@gmail.com",
+           comment = c(ORCID = "0000-0001-9187-0252"))
+Description: Tools for transforming weather time series into model-ready
+    features for plant disease epidemiology. The package supports
+    relative-time window panes around biological reference dates,
+    biologically interpretable weather summaries, feature screening, and
+    functional data analysis workflows for comparing weather trajectories
+    between disease classes.
+License: MIT + file LICENSE
+URL: https://github.com/AlvesKS/windcut,
+        https://alvesks.github.io/windcut/
+BugReports: https://github.com/AlvesKS/windcut/issues
+Encoding: UTF-8
+LazyData: true
+RoxygenNote: 7.3.2
+Depends: R (>= 4.2.0)
+Imports: cowplot, ggplot2, stats
+Suggests: dplyr, fdatest, knitr, markdown, pkgdown, refund, rmarkdown,
+        tidyr, testthat (>= 3.0.0)
+Config/testthat/edition: 3
+VignetteBuilder: knitr
+NeedsCompilation: no
+Packaged: 2026-11-13 02:47:47 UTC; kai-q
+Author: Kaique S. Alves [aut, cre] (ORCID:
+    <https://orcid.org/0000-0001-9187-0252>)
+Maintainer: Kaique S. Alves <kaiquedsalves@gmail.com>
+Repository: CRAN
+Date/Publication: 2026-12-05 14:50:02 UTC

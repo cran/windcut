@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Getting Started with windcut</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Getting Started with windcut</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(windcut)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">library</span>(tidyr)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="fu">library</span>(cowplot)</span></code></pre></div>
+<p><code>windcut</code> starts from a simple idea: each field, site,
+plot, or location has a weather time series and one biologically
+meaningful reference date. The reference date can be an assessment date,
+planting date, flowering date, inoculation date, or any other date that
+makes sense for the disease system.</p>
+<div class="tutorial-note">
+<p><strong>What you will learn.</strong> This tutorial shows how to
+organize your own data for <code>windcut</code>, how to check the
+expected structure, and how to turn weather records into window-pane
+predictors.</p>
+</div>
+<div id="the-two-tables-windcut-expects" class="section level2">
+<h2>The two tables windcut expects</h2>
+<p>Most workflows use two tables. The weather table has repeated
+observations over time. The assessment table has one row per modeling
+unit, usually one row per site or field.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Table</th>
+<th>Required information</th>
+<th>Typical columns</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Weather table</td>
+<td>Site identifier, observation time, and one or more numeric weather
+variables</td>
+<td><code>site_id</code>, <code>time</code>,
+<code>daily_mean_temp</code>, <code>daily_mean_rh</code>,
+<code>daily_sum_rain</code></td>
+</tr>
+<tr class="even">
+<td>Assessment table</td>
+<td>Site identifier, at least one reference date, and optionally a
+disease response</td>
+<td><code>site_id</code>, <code>assessment_time</code>,
+<code>planting_time</code>, <code>disease_intensity</code></td>
+</tr>
+</tbody>
+</table>
+<p>The exact weather-variable names are your choice.
+<code>windcut</code> can summarize columns named
+<code>daily_mean_temp</code>, <code>temp2m</code>, <code>relhum</code>,
+<code>prectot</code>, <code>sradiation</code>, or any other clear names.
+The important part is that you tell the function which columns should be
+summarized.</p>
+</div>
+<div id="use-the-demo-data-as-a-template" class="section level2">
+<h2>Use the demo data as a template</h2>
+<p>The bundled dataset is useful as a template because it has the same
+structure expected from a real project: one daily weather table and one
+disease assessment table.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">data</span>(window_pane_demo_data)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>weather <span class="ot">&lt;-</span> window_pane_demo_data<span class="sc">$</span>weather</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>assessments <span class="ot">&lt;-</span> window_pane_demo_data<span class="sc">$</span>assessments</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>weather <span class="sc">|&gt;</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">6</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<table>
+<colgroup>
+<col width="8%" />
+<col width="11%" />
+<col width="11%" />
+<col width="16%" />
+<col width="14%" />
+<col width="15%" />
+<col width="23%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">site_id</th>
+<th align="left">date</th>
+<th align="left">time</th>
+<th align="right">daily_mean_temp</th>
+<th align="right">daily_mean_rh</th>
+<th align="right">daily_sum_rain</th>
+<th align="right">daily_sum_leaf_wetness</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-01</td>
+<td align="left">2023-12-01</td>
+<td align="right">22.33292</td>
+<td align="right">80.61750</td>
+<td align="right">7.15</td>
+<td align="right">6</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-02</td>
+<td align="left">2023-12-02</td>
+<td align="right">22.67500</td>
+<td align="right">78.64167</td>
+<td align="right">0.85</td>
+<td align="right">4</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-03</td>
+<td align="left">2023-12-03</td>
+<td align="right">23.35333</td>
+<td align="right">79.42042</td>
+<td align="right">3.61</td>
+<td align="right">7</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-04</td>
+<td align="left">2023-12-04</td>
+<td align="right">23.39167</td>
+<td align="right">77.86875</td>
+<td align="right">0.00</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-05</td>
+<td align="left">2023-12-05</td>
+<td align="right">23.13667</td>
+<td align="right">78.99000</td>
+<td align="right">6.59</td>
+<td align="right">6</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-06</td>
+<td align="left">2023-12-06</td>
+<td align="right">22.63375</td>
+<td align="right">80.20750</td>
+<td align="right">0.86</td>
+<td align="right">6</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>assessments <span class="sc">|&gt;</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">6</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<table style="width:100%;">
+<colgroup>
+<col width="9%" />
+<col width="16%" />
+<col width="19%" />
+<col width="16%" />
+<col width="21%" />
+<col width="16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">site_id</th>
+<th align="left">assessment_id</th>
+<th align="left">assessment_time</th>
+<th align="left">response_type</th>
+<th align="right">disease_intensity</th>
+<th align="left">planting_time</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">S01</td>
+<td align="left">2024-05-18</td>
+<td align="left">percent</td>
+<td align="right">75.2</td>
+<td align="left">2024-02-14</td>
+</tr>
+<tr class="even">
+<td align="left">S02</td>
+<td align="left">S02</td>
+<td align="left">2024-05-07</td>
+<td align="left">percent</td>
+<td align="right">59.2</td>
+<td align="left">2024-02-03</td>
+</tr>
+<tr class="odd">
+<td align="left">S03</td>
+<td align="left">S03</td>
+<td align="left">2024-05-20</td>
+<td align="left">percent</td>
+<td align="right">53.9</td>
+<td align="left">2024-02-19</td>
+</tr>
+<tr class="even">
+<td align="left">S04</td>
+<td align="left">S04</td>
+<td align="left">2024-04-12</td>
+<td align="left">percent</td>
+<td align="right">71.7</td>
+<td align="left">2024-01-16</td>
+</tr>
+<tr class="odd">
+<td align="left">S05</td>
+<td align="left">S05</td>
+<td align="left">2024-04-29</td>
+<td align="left">percent</td>
+<td align="right">80.9</td>
+<td align="left">2024-02-02</td>
+</tr>
+<tr class="even">
+<td align="left">S06</td>
+<td align="left">S06</td>
+<td align="left">2024-04-15</td>
+<td align="left">percent</td>
+<td align="right">87.2</td>
+<td align="left">2024-01-14</td>
+</tr>
+</tbody>
+</table>
+<p>The weather table is long: each site appears on many dates. The
+assessment table is short: each site appears once because the disease
+outcome is observed once for each weather series.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>data_structure <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="at">table =</span> <span class="fu">c</span>(<span class="st">&quot;weather&quot;</span>, <span class="st">&quot;assessments&quot;</span>),</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  <span class="at">rows =</span> <span class="fu">c</span>(<span class="fu">nrow</span>(weather), <span class="fu">nrow</span>(assessments)),</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="at">unique_sites =</span> <span class="fu">c</span>(<span class="fu">n_distinct</span>(weather<span class="sc">$</span>site_id), <span class="fu">n_distinct</span>(assessments<span class="sc">$</span>site_id))</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>)</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(data_structure)</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left">table</th>
+<th align="right">rows</th>
+<th align="right">unique_sites</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">weather</td>
+<td align="right">1800</td>
+<td align="right">10</td>
+</tr>
+<tr class="even">
+<td align="left">assessments</td>
+<td align="right">10</td>
+<td align="right">10</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="check-your-own-weather-table" class="section level2">
+<h2>Check your own weather table</h2>
+<p>Before making windows, check four things in your own weather
+table:</p>
+<ol style="list-style-type: decimal">
+<li>The site identifier is present and has the same name or meaning as
+the identifier in the assessment table.</li>
+<li>The time column is a <code>Date</code> or <code>POSIXct</code>
+column.</li>
+<li>Weather variables are numeric.</li>
+<li>Each site has records that cover the windows you want to
+summarize.</li>
+</ol>
+<p>The demo data already meet those requirements. The code below shows
+the type of check that is useful when you replace the demo data with
+your own table.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>weather_check <span class="ot">&lt;-</span> weather <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>    <span class="at">first_date =</span> <span class="fu">min</span>(time),</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>    <span class="at">last_date =</span> <span class="fu">max</span>(time),</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>    <span class="at">sites =</span> <span class="fu">n_distinct</span>(site_id),</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>    <span class="at">missing_temp =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(daily_mean_temp)),</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>    <span class="at">missing_rh =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(daily_mean_rh))</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>  )</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(weather_check)</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left">first_date</th>
+<th align="left">last_date</th>
+<th align="right">sites</th>
+<th align="right">missing_temp</th>
+<th align="right">missing_rh</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">2023-12-01</td>
+<td align="left">2024-05-28</td>
+<td align="right">10</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<p>If your source data are hourly, aggregate them before using daily
+windows. The aggregation function lets you choose the time column, the
+site column, the weather columns, and the statistics used to create
+daily variables.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>hourly_weather <span class="ot">&lt;-</span> window_pane_demo_data<span class="sc">$</span>weather_hourly</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>daily_from_hourly <span class="ot">&lt;-</span> <span class="fu">aggregate_weather_daily</span>(</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="at">weather =</span> hourly_weather,</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  <span class="at">id_col =</span> <span class="st">&quot;site_id&quot;</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  <span class="at">time_col =</span> <span class="st">&quot;time&quot;</span>,</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  <span class="at">weather_cols =</span> <span class="fu">c</span>(<span class="st">&quot;temp&quot;</span>, <span class="st">&quot;rh&quot;</span>, <span class="st">&quot;rain&quot;</span>, <span class="st">&quot;leaf_wetness&quot;</span>),</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  <span class="at">statistics =</span> <span class="fu">list</span>(</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>    <span class="at">temp =</span> <span class="fu">c</span>(<span class="st">&quot;mean&quot;</span>, <span class="st">&quot;min&quot;</span>, <span class="st">&quot;max&quot;</span>),</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>    <span class="at">rh =</span> <span class="st">&quot;mean&quot;</span>,</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>    <span class="at">rain =</span> <span class="fu">list</span>(<span class="at">sum =</span> <span class="st">&quot;sum&quot;</span>),</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>    <span class="at">leaf_wetness =</span> <span class="fu">list</span>(<span class="at">sum =</span> <span class="st">&quot;sum&quot;</span>)</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>  )</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>)</span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>daily_from_hourly <span class="sc">|&gt;</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">6</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<table>
+<colgroup>
+<col width="6%" />
+<col width="8%" />
+<col width="8%" />
+<col width="12%" />
+<col width="11%" />
+<col width="11%" />
+<col width="10%" />
+<col width="11%" />
+<col width="17%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">site_id</th>
+<th align="left">date</th>
+<th align="left">time</th>
+<th align="right">daily_mean_temp</th>
+<th align="right">daily_min_temp</th>
+<th align="right">daily_max_temp</th>
+<th align="right">daily_mean_rh</th>
+<th align="right">daily_sum_rain</th>
+<th align="right">daily_sum_leaf_wetness</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-01</td>
+<td align="left">2023-12-01</td>
+<td align="right">22.33292</td>
+<td align="right">16.32</td>
+<td align="right">28.50</td>
+<td align="right">80.61750</td>
+<td align="right">7.15</td>
+<td align="right">6</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-02</td>
+<td align="left">2023-12-02</td>
+<td align="right">22.67500</td>
+<td align="right">15.21</td>
+<td align="right">30.27</td>
+<td align="right">78.64167</td>
+<td align="right">0.85</td>
+<td align="right">4</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-03</td>
+<td align="left">2023-12-03</td>
+<td align="right">23.35333</td>
+<td align="right">16.95</td>
+<td align="right">30.88</td>
+<td align="right">79.42042</td>
+<td align="right">3.61</td>
+<td align="right">7</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-04</td>
+<td align="left">2023-12-04</td>
+<td align="right">23.39167</td>
+<td align="right">16.26</td>
+<td align="right">30.54</td>
+<td align="right">77.86875</td>
+<td align="right">0.00</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2023-12-05</td>
+<td align="left">2023-12-05</td>
+<td align="right">23.13667</td>
+<td align="right">15.71</td>
+<td align="right">29.64</td>
+<td align="right">78.99000</td>
+<td align="right">6.59</td>
+<td align="right">6</td>
+</tr>
+<tr class="even">
+<td align="left">S01</td>
+<td align="left">2023-12-06</td>
+<td align="left">2023-12-06</td>
+<td align="right">22.63375</td>
+<td align="right">16.61</td>
+<td align="right">29.18</td>
+<td align="right">80.20750</td>
+<td align="right">0.86</td>
+<td align="right">6</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="choose-the-reference-date" class="section level2">
+<h2>Choose the reference date</h2>
+<p>The reference date is the point from which windows are counted. In
+this example the reference is the disease assessment date, but the same
+logic works for a planting date, flowering date, inoculation date, or
+another event. The reference date can differ by site.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>assessments <span class="sc">|&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="fu">select</span>(site_id, planting_time, assessment_time, disease_intensity) <span class="sc">|&gt;</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">8</span>) <span class="sc">|&gt;</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left">site_id</th>
+<th align="left">planting_time</th>
+<th align="left">assessment_time</th>
+<th align="right">disease_intensity</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2024-02-14</td>
+<td align="left">2024-05-18</td>
+<td align="right">75.2</td>
+</tr>
+<tr class="even">
+<td align="left">S02</td>
+<td align="left">2024-02-03</td>
+<td align="left">2024-05-07</td>
+<td align="right">59.2</td>
+</tr>
+<tr class="odd">
+<td align="left">S03</td>
+<td align="left">2024-02-19</td>
+<td align="left">2024-05-20</td>
+<td align="right">53.9</td>
+</tr>
+<tr class="even">
+<td align="left">S04</td>
+<td align="left">2024-01-16</td>
+<td align="left">2024-04-12</td>
+<td align="right">71.7</td>
+</tr>
+<tr class="odd">
+<td align="left">S05</td>
+<td align="left">2024-02-02</td>
+<td align="left">2024-04-29</td>
+<td align="right">80.9</td>
+</tr>
+<tr class="even">
+<td align="left">S06</td>
+<td align="left">2024-01-14</td>
+<td align="left">2024-04-15</td>
+<td align="right">87.2</td>
+</tr>
+<tr class="odd">
+<td align="left">S07</td>
+<td align="left">2024-01-31</td>
+<td align="left">2024-04-25</td>
+<td align="right">84.0</td>
+</tr>
+<tr class="even">
+<td align="left">S08</td>
+<td align="left">2024-01-22</td>
+<td align="left">2024-04-23</td>
+<td align="right">83.2</td>
+</tr>
+</tbody>
+</table>
+<p>Negative offsets are before the reference date. Positive offsets are
+after the reference date. Offset <code>0</code> is the reference date
+itself.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>windows <span class="ot">&lt;-</span> <span class="fu">make_windows</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="at">min_offset =</span> <span class="sc">-</span><span class="dv">21</span>,</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="at">max_offset =</span> <span class="dv">0</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="at">width =</span> <span class="dv">7</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="at">slide_by =</span> <span class="dv">1</span>,</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  <span class="at">reference_col =</span> <span class="st">&quot;assessment_time&quot;</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>)</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>windows <span class="sc">|&gt;</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">8</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="right">relative_start</th>
+<th align="right">relative_end</th>
+<th align="right">width</th>
+<th align="left">label</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">-21</td>
+<td align="right">-14</td>
+<td align="right">7</td>
+<td align="left">window_m21_m14</td>
+</tr>
+<tr class="even">
+<td align="right">-20</td>
+<td align="right">-13</td>
+<td align="right">7</td>
+<td align="left">window_m20_m13</td>
+</tr>
+<tr class="odd">
+<td align="right">-19</td>
+<td align="right">-12</td>
+<td align="right">7</td>
+<td align="left">window_m19_m12</td>
+</tr>
+<tr class="even">
+<td align="right">-18</td>
+<td align="right">-11</td>
+<td align="right">7</td>
+<td align="left">window_m18_m11</td>
+</tr>
+<tr class="odd">
+<td align="right">-17</td>
+<td align="right">-10</td>
+<td align="right">7</td>
+<td align="left">window_m17_m10</td>
+</tr>
+<tr class="even">
+<td align="right">-16</td>
+<td align="right">-9</td>
+<td align="right">7</td>
+<td align="left">window_m16_m09</td>
+</tr>
+<tr class="odd">
+<td align="right">-15</td>
+<td align="right">-8</td>
+<td align="right">7</td>
+<td align="left">window_m15_m08</td>
+</tr>
+<tr class="even">
+<td align="right">-14</td>
+<td align="right">-7</td>
+<td align="right">7</td>
+<td align="left">window_m14_m07</td>
+</tr>
+</tbody>
+</table>
+<p>The plot shows the candidate windows that will be applied to each
+site. The dashed line marks the reference date. Each segment is one
+7-day weather period that will be summarized.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">plot_window_pane</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  windows,</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="at">max_windows =</span> <span class="dv">12</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>  <span class="at">color_by =</span> <span class="st">&quot;none&quot;</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;Candidate windows before disease assessment&quot;</span>,</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>  <span class="at">subtitle =</span> <span class="st">&quot;The same relative-time grid is applied to each site-specific assessment date&quot;</span>,</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>  <span class="at">xlab =</span> <span class="st">&quot;Time relative to assessment date (days)&quot;</span>,</span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>  <span class="at">ylab =</span> <span class="cn">NULL</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>) <span class="sc">+</span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.y =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">8</span>))</span></code></pre></div>
+<p><img role="img" aria-label="ggplot2 chart showing weather data preparation or window-pane feature generation." src="data:image/png;base64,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" alt="ggplot2 chart showing weather data preparation or window-pane feature generation." /></p>
+</div>
+<div id="select-the-weather-variables" class="section level2">
+<h2>Select the weather variables</h2>
+<p>Use the original names from your data unless you intentionally want
+shorter feature names. Here the daily demo variables are summarized as
+they are named in the table.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>daily_weather_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>  <span class="st">&quot;daily_mean_temp&quot;</span>,</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="st">&quot;daily_mean_rh&quot;</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  <span class="st">&quot;daily_sum_rain&quot;</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>  <span class="st">&quot;daily_sum_leaf_wetness&quot;</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>)</span></code></pre></div>
+<p>The <code>statistics</code> argument controls what is calculated
+inside each window. You can use ordinary R summaries such as
+<code>&quot;mean&quot;</code> and <code>&quot;sum&quot;</code>, and you can use biological
+summary functions such as <code>count_between()</code> and
+<code>humid_hours()</code>.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>summary_statistics <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  <span class="at">daily_mean_temp =</span> <span class="fu">list</span>(</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>    <span class="at">mean =</span> <span class="st">&quot;mean&quot;</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>    <span class="at">days_18_26 =</span> <span class="fu">count_between</span>(<span class="dv">18</span>, <span class="dv">26</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>  ),</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>  <span class="at">daily_mean_rh =</span> <span class="fu">list</span>(</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>    <span class="at">mean =</span> <span class="st">&quot;mean&quot;</span>,</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>    <span class="at">humid_days =</span> <span class="fu">humid_hours</span>(<span class="dv">90</span>)</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>  ),</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a>  <span class="at">daily_sum_rain =</span> <span class="fu">list</span>(</span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a>    <span class="at">total =</span> <span class="st">&quot;sum&quot;</span>,</span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a>    <span class="at">rainy_days =</span> <span class="fu">rainy_days</span>(<span class="dv">0</span>)</span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a>  ),</span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a>  <span class="at">daily_sum_leaf_wetness =</span> <span class="fu">list</span>(</span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a>    <span class="at">wet_days =</span> <span class="fu">wet_days</span>(<span class="dv">0</span>)</span>
+<span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a>  )</span>
+<span id="cb11-17"><a href="#cb11-17" tabindex="-1"></a>)</span></code></pre></div>
+</div>
+<div id="inspect-one-site-before-scaling-up" class="section level2">
+<h2>Inspect one site before scaling up</h2>
+<p>Scanning one site first is a practical diagnostic. It lets you
+confirm that the windows, reference date, selected weather columns, and
+summary functions produce the expected columns.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>first_site <span class="ot">&lt;-</span> assessments<span class="sc">$</span>site_id[<span class="dv">1</span>]</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>first_reference <span class="ot">&lt;-</span> assessments<span class="sc">$</span>assessment_time[<span class="dv">1</span>]</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>single_site_scan <span class="ot">&lt;-</span> <span class="fu">scan_windows</span>(</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>  <span class="at">weather =</span> weather <span class="sc">|&gt;</span> <span class="fu">filter</span>(site_id <span class="sc">==</span> first_site),</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>  <span class="at">reference_time =</span> first_reference,</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>  <span class="at">windows =</span> windows,</span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>  <span class="at">weather_cols =</span> daily_weather_cols,</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>  <span class="at">statistics =</span> summary_statistics</span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a>)</span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a></span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a>single_site_scan <span class="sc">|&gt;</span></span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a>  <span class="fu">select</span>(label, daily_mean_temp_mean, daily_mean_temp_days_18_26,</span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a>         daily_mean_rh_humid_days, daily_sum_rain_total) <span class="sc">|&gt;</span></span>
+<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">8</span>) <span class="sc">|&gt;</span></span>
+<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<table>
+<colgroup>
+<col width="13%" />
+<col width="19%" />
+<col width="24%" />
+<col width="22%" />
+<col width="19%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">label</th>
+<th align="right">daily_mean_temp_mean</th>
+<th align="right">daily_mean_temp_days_18_26</th>
+<th align="right">daily_mean_rh_humid_days</th>
+<th align="right">daily_sum_rain_total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">window_m21_m14</td>
+<td align="right">21.05827</td>
+<td align="right">7</td>
+<td align="right">0</td>
+<td align="right">24.41</td>
+</tr>
+<tr class="even">
+<td align="left">window_m20_m13</td>
+<td align="right">21.36345</td>
+<td align="right">7</td>
+<td align="right">0</td>
+<td align="right">21.83</td>
+</tr>
+<tr class="odd">
+<td align="left">window_m19_m12</td>
+<td align="right">21.75381</td>
+<td align="right">7</td>
+<td align="right">0</td>
+<td align="right">14.93</td>
+</tr>
+<tr class="even">
+<td align="left">window_m18_m11</td>
+<td align="right">22.21798</td>
+<td align="right">7</td>
+<td align="right">0</td>
+<td align="right">14.68</td>
+</tr>
+<tr class="odd">
+<td align="left">window_m17_m10</td>
+<td align="right">22.61435</td>
+<td align="right">7</td>
+<td align="right">0</td>
+<td align="right">12.21</td>
+</tr>
+<tr class="even">
+<td align="left">window_m16_m09</td>
+<td align="right">22.88161</td>
+<td align="right">7</td>
+<td align="right">0</td>
+<td align="right">10.99</td>
+</tr>
+<tr class="odd">
+<td align="left">window_m15_m08</td>
+<td align="right">22.95976</td>
+<td align="right">7</td>
+<td align="right">0</td>
+<td align="right">8.17</td>
+</tr>
+<tr class="even">
+<td align="left">window_m14_m07</td>
+<td align="right">22.87690</td>
+<td align="right">7</td>
+<td align="right">0</td>
+<td align="right">2.97</td>
+</tr>
+</tbody>
+</table>
+<p>The weather plot below shows the same idea in time. The model-ready
+predictors come from summaries of the weather values inside the
+candidate windows.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>plot_weather <span class="ot">&lt;-</span> weather <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  <span class="fu">filter</span>(site_id <span class="sc">==</span> first_site) <span class="sc">|&gt;</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="fu">filter</span>(time <span class="sc">&gt;=</span> first_reference <span class="sc">-</span> <span class="dv">21</span> <span class="sc">*</span> <span class="dv">86400</span>, time <span class="sc">&lt;=</span> first_reference)</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="fu">ggplot</span>(plot_weather, <span class="fu">aes</span>(time, daily_mean_temp)) <span class="sc">+</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>  <span class="fu">geom_vline</span>(</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>    <span class="at">xintercept =</span> first_reference,</span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>    <span class="at">linetype =</span> <span class="st">&quot;dashed&quot;</span>,</span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;#20262e&quot;</span>,</span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a>    <span class="at">linewidth =</span> <span class="fl">0.7</span></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> <span class="st">&quot;#2b6c4f&quot;</span>, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Weather history before the reference date&quot;</span>,</span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;The dashed line is the disease assessment date for one site&quot;</span>,</span>
+<span id="cb13-16"><a href="#cb13-16" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
+<span id="cb13-17"><a href="#cb13-17" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Daily mean temperature (deg C)&quot;</span></span>
+<span id="cb13-18"><a href="#cb13-18" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb13-19"><a href="#cb13-19" tabindex="-1"></a>  <span class="fu">theme_half_open</span>()</span></code></pre></div>
+<p><img role="img" aria-label="ggplot2 chart showing weather data preparation or window-pane feature generation." src="data:image/png;base64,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" alt="ggplot2 chart showing weather data preparation or window-pane feature generation." /></p>
+</div>
+<div id="build-the-feature-table" class="section level2">
+<h2>Build the feature table</h2>
+<p><code>window_pane()</code> repeats the same scan for every site in
+the assessment table. The result is a wide feature table with one row
+per site and one column for each weather-summary-window combination.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>features <span class="ot">&lt;-</span> <span class="fu">window_pane</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="at">weather =</span> weather,</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="at">assessments =</span> assessments,</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>  <span class="at">windows =</span> windows,</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>  <span class="at">id_col =</span> <span class="st">&quot;site_id&quot;</span>,</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>  <span class="at">reference_col =</span> <span class="st">&quot;assessment_time&quot;</span>,</span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>  <span class="at">response_col =</span> <span class="st">&quot;disease_intensity&quot;</span>,</span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>  <span class="at">weather_cols =</span> daily_weather_cols,</span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a>  <span class="at">statistics =</span> summary_statistics</span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a>)</span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a>feature_overview <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a>  <span class="at">rows =</span> <span class="fu">nrow</span>(features),</span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a>  <span class="at">columns =</span> <span class="fu">ncol</span>(features)</span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a>)</span>
+<span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a></span>
+<span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(feature_overview)</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="right">rows</th>
+<th align="right">columns</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">10</td>
+<td align="right">123</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a></span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>features <span class="sc">|&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="fu">select</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">6</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<table>
+<colgroup>
+<col width="2%" />
+<col width="5%" />
+<col width="6%" />
+<col width="7%" />
+<col width="12%" />
+<col width="14%" />
+<col width="11%" />
+<col width="13%" />
+<col width="12%" />
+<col width="14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">site_id</th>
+<th align="left">assessment_time</th>
+<th align="right">disease_intensity</th>
+<th align="right">n_obs_window_m21_m14</th>
+<th align="right">daily_mean_temp_mean_window_m21_m14</th>
+<th align="right">daily_mean_temp_days_18_26_window_m21_m14</th>
+<th align="right">daily_mean_rh_mean_window_m21_m14</th>
+<th align="right">daily_mean_rh_humid_days_window_m21_m14</th>
+<th align="right">daily_sum_rain_total_window_m21_m14</th>
+<th align="right">daily_sum_rain_rainy_days_window_m21_m14</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">S01</td>
+<td align="left">2024-05-18</td>
+<td align="right">75.2</td>
+<td align="right">7</td>
+<td align="right">21.05827</td>
+<td align="right">7</td>
+<td align="right">80.51589</td>
+<td align="right">0</td>
+<td align="right">24.41</td>
+<td align="right">7</td>
+</tr>
+<tr class="even">
+<td align="left">S02</td>
+<td align="left">2024-05-07</td>
+<td align="right">59.2</td>
+<td align="right">7</td>
+<td align="right">22.20018</td>
+<td align="right">7</td>
+<td align="right">80.08185</td>
+<td align="right">0</td>
+<td align="right">22.33</td>
+<td align="right">6</td>
+</tr>
+<tr class="odd">
+<td align="left">S03</td>
+<td align="left">2024-05-20</td>
+<td align="right">53.9</td>
+<td align="right">7</td>
+<td align="right">21.71440</td>
+<td align="right">7</td>
+<td align="right">80.33452</td>
+<td align="right">0</td>
+<td align="right">34.21</td>
+<td align="right">6</td>
+</tr>
+<tr class="even">
+<td align="left">S04</td>
+<td align="left">2024-04-12</td>
+<td align="right">71.7</td>
+<td align="right">7</td>
+<td align="right">22.87833</td>
+<td align="right">7</td>
+<td align="right">79.51744</td>
+<td align="right">0</td>
+<td align="right">9.04</td>
+<td align="right">5</td>
+</tr>
+<tr class="odd">
+<td align="left">S05</td>
+<td align="left">2024-04-29</td>
+<td align="right">80.9</td>
+<td align="right">7</td>
+<td align="right">22.28006</td>
+<td align="right">7</td>
+<td align="right">80.07179</td>
+<td align="right">0</td>
+<td align="right">12.47</td>
+<td align="right">7</td>
+</tr>
+<tr class="even">
+<td align="left">S06</td>
+<td align="left">2024-04-15</td>
+<td align="right">87.2</td>
+<td align="right">7</td>
+<td align="right">22.18375</td>
+<td align="right">7</td>
+<td align="right">80.34351</td>
+<td align="right">0</td>
+<td align="right">17.80</td>
+<td align="right">6</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="screen-candidate-features" class="section level2">
+<h2>Screen candidate features</h2>
+<p>After feature generation, the first screening question is whether
+each window-derived variable is associated with the disease response.
+The screening output ranks candidate features by correlation with
+disease intensity.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>screened <span class="ot">&lt;-</span> <span class="fu">screen_window_features</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  <span class="at">data =</span> features,</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>  <span class="at">response_col =</span> <span class="st">&quot;disease_intensity&quot;</span>,</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;spearman&quot;</span></span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>)</span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>screened <span class="sc">|&gt;</span></span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">8</span>) <span class="sc">|&gt;</span></span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
+<table>
+<colgroup>
+<col width="31%" />
+<col width="18%" />
+<col width="13%" />
+<col width="9%" />
+<col width="8%" />
+<col width="9%" />
+<col width="9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">feature</th>
+<th align="left">metric</th>
+<th align="left">window</th>
+<th align="right">estimate</th>
+<th align="right">p_value</th>
+<th align="right">n_complete</th>
+<th align="right">p_adjusted</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">daily_mean_rh_mean_window_m10_m03</td>
+<td align="left">daily_mean_rh_mean</td>
+<td align="left">window_m10_m03</td>
+<td align="right">-0.7454545</td>
+<td align="right">0.0184138</td>
+<td align="right">10</td>
+<td align="right">0.7018308</td>
+</tr>
+<tr class="even">
+<td align="left">daily_mean_rh_mean_window_m11_m04</td>
+<td align="left">daily_mean_rh_mean</td>
+<td align="left">window_m11_m04</td>
+<td align="right">-0.7090909</td>
+<td align="right">0.0275141</td>
+<td align="right">10</td>
+<td align="right">0.7018308</td>
+</tr>
+<tr class="odd">
+<td align="left">daily_mean_rh_mean_window_m12_m05</td>
+<td align="left">daily_mean_rh_mean</td>
+<td align="left">window_m12_m05</td>
+<td align="right">-0.6848485</td>
+<td align="right">0.0350915</td>
+<td align="right">10</td>
+<td align="right">0.7018308</td>
+</tr>
+<tr class="even">
+<td align="left">daily_sum_rain_total_window_m10_m03</td>
+<td align="left">daily_sum_rain_total</td>
+<td align="left">window_m10_m03</td>
+<td align="right">-0.5151515</td>
+<td align="right">0.1328231</td>
+<td align="right">10</td>
+<td align="right">0.8676235</td>
+</tr>
+<tr class="odd">
+<td align="left">daily_mean_rh_mean_window_m13_m06</td>
+<td align="left">daily_mean_rh_mean</td>
+<td align="left">window_m13_m06</td>
+<td align="right">-0.5030303</td>
+<td align="right">0.1433668</td>
+<td align="right">10</td>
+<td align="right">0.8676235</td>
+</tr>
+<tr class="even">
+<td align="left">daily_mean_rh_mean_window_m09_m02</td>
+<td align="left">daily_mean_rh_mean</td>
+<td align="left">window_m09_m02</td>
+<td align="right">-0.5030303</td>
+<td align="right">0.1433668</td>
+<td align="right">10</td>
+<td align="right">0.8676235</td>
+</tr>
+<tr class="odd">
+<td align="left">daily_sum_rain_total_window_m11_m04</td>
+<td align="left">daily_sum_rain_total</td>
+<td align="left">window_m11_m04</td>
+<td align="right">-0.4909091</td>
+<td align="right">0.1544427</td>
+<td align="right">10</td>
+<td align="right">0.8676235</td>
+</tr>
+<tr class="even">
+<td align="left">daily_sum_rain_total_window_m16_m09</td>
+<td align="left">daily_sum_rain_total</td>
+<td align="left">window_m16_m09</td>
+<td align="right">-0.4787879</td>
+<td align="right">0.1660580</td>
+<td align="right">10</td>
+<td align="right">0.8676235</td>
+</tr>
+</tbody>
+</table>
+<p>The plot highlights the strongest candidate windows. These are not
+final model results; they are a structured way to decide which timing
+periods deserve closer modeling and validation.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>top_screened <span class="ot">&lt;-</span> screened <span class="sc">|&gt;</span></span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">abs_estimate =</span> <span class="fu">abs</span>(estimate)) <span class="sc">|&gt;</span></span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(abs_estimate)) <span class="sc">|&gt;</span></span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">8</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">feature =</span> <span class="fu">factor</span>(feature, <span class="at">levels =</span> <span class="fu">rev</span>(feature)))</span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="fu">ggplot</span>(top_screened, <span class="fu">aes</span>(abs_estimate, feature)) <span class="sc">+</span></span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">&quot;#6ea87d&quot;</span>) <span class="sc">+</span></span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Top screened windows&quot;</span>,</span>
+<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Absolute Spearman correlation&quot;</span>,</span>
+<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a>    <span class="at">y =</span> <span class="cn">NULL</span></span>
+<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a>  <span class="fu">theme_half_open</span>()</span></code></pre></div>
+<p><img role="img" aria-label="ggplot2 chart showing weather data preparation or window-pane feature generation." src="data:image/png;base64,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" alt="ggplot2 chart showing weather data preparation or window-pane feature generation." /></p>
+</div>
+<div id="recommended-workflow" class="section level2">
+<h2>Recommended workflow</h2>
+<ol style="list-style-type: decimal">
+<li>Prepare a long weather table with one row per site and time
+point.</li>
+<li>Prepare an assessment table with one row per site and the reference
+date.</li>
+<li>Choose candidate windows that match the biological question.</li>
+<li>Use interpretable summaries for weather exposure.</li>
+<li>Inspect one site before applying the workflow to the full
+dataset.</li>
+<li>Screen and validate candidate predictors before using them in final
+models.</li>
+</ol>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
